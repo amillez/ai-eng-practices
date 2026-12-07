@@ -38,7 +38,7 @@ What we adopt from poteto's pstack vs what we only link. pstack skills are plain
 - **Auto-reproduce user reports (later).** A scheduled Grok Bot routine watches a feedback channel and tries to reproduce each report with the project's `verify-<app>` skill, then reports back with evidence (poteto guide Pt. 1). Reproduce and report only, no auto-fix. Worth doing once the verify skills and their app CLIs are solid.
 - **Post-merge rollout watch (idea only).** Cursor's Rollouts bot (Sep 2026) watches PR → deploy against a monitoring plan and telemetry. If we want the pattern, sketch a Grok Bot routine with a PagerDuty or Sentry listener after merge.
 - **No-prose.** pstack's `/no-prose` audits agent-facing prose in four steps. It inventories the files and classifies each claim, deletes claims that restate code and encodes enforceable rules as types, lints, or tests, then prunes the surviving prose by blinded ablation and reports the scorecard. Deferred. Steps 1 and 2 are cheap and could shape garden prompts. Steps 3 and 4 need the eval and arena machinery we do not port. Sam or Agustín decides whether to adapt steps 1 and 2.
-- **Statechart Lean 4 mode.** pstack 0.15.49 (`4d5593e`) adds a Lean 4 proof mode to `/statechart`. Deferred. It needs the pinned Lean 4.34.1 toolchain, about 560 MB to download on first use, and we have no Lean proofs. Our `statechart` stays at the 0.15.46 text.
+- **Statechart Lean 4 mode.** pstack 0.15.49 (`4d5593e`) adds a Lean 4 proof mode to `/statechart`. Deferred. It needs the pinned Lean 4.34.1 toolchain, about 800 MB to download on first use, and we have no Lean proofs. Our `statechart` stays at the 0.15.46 text.
 
 ## Link only / skip for now
 
