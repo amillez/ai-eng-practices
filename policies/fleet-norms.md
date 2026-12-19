@@ -33,6 +33,7 @@ Agustín's adaptation of the [x.ai bot guides](https://x.ai/bot/guides).
    - Never delete or archive another bot's files or skills without Agustín's yes.
 
    Keep always-on text short, per [agent use policy §7](agent-use-policy.md#7-rules-skills-and-mcp-hygiene).
+
 14. A routine that failed because usage ran out catches up on its next run.
 
 ## Related
