@@ -34,6 +34,8 @@ Agustín's adaptation of the [x.ai bot guides](https://x.ai/bot/guides).
 
    Keep always-on text short, per [agent use policy §7](agent-use-policy.md#7-rules-skills-and-mcp-hygiene).
 
+14. A routine that failed because usage ran out catches up on its next run.
+
 ## Related
 
 - [Policy: Agent use policy](agent-use-policy.md)
