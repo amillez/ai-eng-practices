@@ -98,7 +98,7 @@ Diagrams and media:
 - After each push, update the body in place with `gh pr edit --body-file "$proof_dir/body.md"`. Keep the user-attachments URLs already in the body, and pass `--attach "$proof_dir/<file>"` only for new or changed media.
 - Never include secrets, tokens, or personal user data in screenshots.
 
-`--attach` facts, checked 2026-11-12 against gh 2.103.3, the gh v2.99.0 release notes, GitHub's attaching-files docs, and the gh source, and rechecked 2026-12-14 against gh 2.106.1 (the v2.104.0 to v2.106.1 release notes change nothing about `--attach`):
+`--attach` facts, checked 2026-11-12 against gh 2.103.3, the gh v2.99.0 release notes, GitHub's attaching-files docs, and the gh source, and rechecked 2026-12-21 against gh 2.108.0 (v2.107.0 added `--attach` to `gh pr review`; v2.104.0 to v2.108.0 change none of the limits or upload rules below):
 
 - It needs gh 2.99.0 or later and write access to the repo. It takes PNG, JPEG, GIF, WebP, SVG, MP4, MOV, and WebM. Images and GIFs can be up to 10 MB each. One command takes up to 50 files.
 - Uploads in a public repo open without sign-in. Uploads in a private or internal repo open only for people with access to the repo, so they do not render in email notifications either.
