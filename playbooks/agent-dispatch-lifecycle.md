@@ -9,7 +9,7 @@ Standing stack: the [Orca hosts](../policies/agent-use-policy.md#12-orca-hosts-a
 - **Task** — one ask with success criteria + proof type (bot chat + [thorough launch prompt](agent-proof-feedback-loop.md#thorough-launch-prompt)).
 - **Workstream** — one git branch + one worktree + one agent session.
 - **Project** (optional) — multi-task effort; thin tracker later (Notion).
-- **Size gate → direct agent or Orca Run.** **Small** → corresponding agent (Haiku/Opus/Grok) as one Orca session ([launch recipe](#launch-a-coding-session-through-orca)); no Orca Run. **Large / needs orch** (multi-surface, multi-package, parallelizable, multi-PR, multi-session, unclear blast radius) → eng bot kicks an **Opus 5.5 xhigh** coordinator inside **Orca** (`run-create` → tasks → `worker-start` Claude Code, or the Grok CLI on Grok 4.7 xHigh for a general code, UI, or docs slice when Claude Code usage > 70% → `check --wait`). See [big-work orchestration](big-work-orchestration.md) · [Orca orchestration](https://www.onorca.dev/docs/cli/orchestration).
+- **Size gate → direct agent or Orca Run.** **Small** → corresponding agent (Haiku/Opus/Grok) as one Orca session ([launch recipe](#launch-a-coding-session-through-orca)); no Orca Run. **Large / needs orch** (multi-surface, multi-package, parallelizable, multi-PR, multi-session, unclear blast radius) → eng bot kicks an **Opus 5.6 xhigh** coordinator inside **Orca** (`run-create` → tasks → `worker-start` Claude Code, or the Grok CLI on Grok 4.7 xHigh for a general code, UI, or docs slice when Claude Code usage > 70% → `check --wait`). See [big-work orchestration](big-work-orchestration.md) · [Orca orchestration](https://www.onorca.dev/docs/cli/orchestration).
 
 ## Worktrees on an Orca host
 
@@ -55,7 +55,7 @@ git -C ~/agent-work/<repo> fetch origin
 W=$(orca worktree create --repo name:<repo> --name <slug> --no-parent --json | jq -r .result.worktree.path)
 git -C "$W" branch -m agent/<bot>/<slug>
 orca agent launch --agent claude --worktree path:$W --surface terminal \
-  --model claude-opus-5-5 --effort high \
+  --model claude-opus-5-6 --effort high \
   --prompt "Use amillez-mode first. <thorough launch prompt>" --json
 ```
 
@@ -89,7 +89,7 @@ orca terminal wait --terminal <handle> --for tui-idle --json
 orca terminal read --terminal <handle> --json
 ```
 
-For Codex-authored work, launch `--agent claude --model claude-opus-5-5 --effort high` instead. The review brief is amillez-mode's [code-review brief](https://github.com/amillez/akit/blob/main/skills/amillez-mode/references/code-review.md), and it tells the reviewer to stay read-only.
+For Codex-authored work, launch `--agent claude --model claude-opus-5-6 --effort high` instead. The review brief is amillez-mode's [code-review brief](https://github.com/amillez/akit/blob/main/skills/amillez-mode/references/code-review.md), and it tells the reviewer to stay read-only.
 
 ## Lifecycle
 
@@ -104,7 +104,7 @@ Statuses: `queued` → `running` → `needs-proof` → `ready-for-review` → `m
 
 The [Review row](../policies/agent-use-policy.md#1-coding-host-routing) says which PRs need a cross-model review.
 
-When the size gate says large/needs-orch, a parent **Orca Run** with an **Opus 5.5 xhigh** coordinator fans out Dispatches before integrate/prove; babysit still owns the landing PR(s) until terminal. Small work skips the Orca Run. See [big-work orchestration](big-work-orchestration.md).
+When the size gate says large/needs-orch, a parent **Orca Run** with an **Opus 5.6 xhigh** coordinator fans out Dispatches before integrate/prove; babysit still owns the landing PR(s) until terminal. Small work skips the Orca Run. See [big-work orchestration](big-work-orchestration.md).
 
 ## Restate reports before acting
 
@@ -171,7 +171,7 @@ A new push needs a new run on the new head.
 ## Do not
 
 - Use Cursor cloud agents, Cursor Projects, My Machines, `register-worker-dir`, Composer, or Grok 4.6. No Cursor path is allowed.
-- Skip the size gate: Orca Run for a rename, or one mega-agent for large multi-surface work. Small → direct agent; large → Orca + Opus 5.5 xhigh coordinator (see [big-work orchestration](big-work-orchestration.md)).
+- Skip the size gate: Orca Run for a rename, or one mega-agent for large multi-surface work. Small → direct agent; large → Orca + Opus 5.6 xhigh coordinator (see [big-work orchestration](big-work-orchestration.md)).
 - Merge outside [fleet norms rules 8 and 9](../policies/fleet-norms.md).
 - Paraphrase a report into your own diagnosis in the launch prompt. Pass the raw report and ask for a restatement.
 - Let agents share the `main` checkout.

@@ -15,7 +15,7 @@ Proof follows [agent proof feedback loop](agent-proof-feedback-loop.md). Worktre
 | Gate | Condition | Action |
 | --- | --- | --- |
 | **Small** | Single surface/package, one PR, already-scoped paths, fits one focused session, blast radius clear | Dispatch the **corresponding agent directly** as one Orca session ([launch recipe](agent-dispatch-lifecycle.md#launch-a-coding-session-through-orca)) — model + harness from the [agent chooser](../policies/agent-use-policy.md#agent-chooser-examples) (Haiku / Opus on Claude Code, Grok 4.7 xHigh on the Grok CLI). **No Orca Run. No orchestrator layer.** |
-| **Needs orch (large)** | Any of: multi-surface, multi-package, clearly parallelizable slices, multi-PR / stacked landings, multi-session, unclear blast radius, or more than one focused session | Start an **Orca Run** with an **Opus 5.5 xhigh** coordinator. Coordinator only plans, dispatches, waits, and routes decisions. Workers implement, integrate, and prove as **worker tasks**, each with **model + effort per slice** from the chooser via `orca orchestration worker-start --agent claude --model … --effort …` (or `--agent grok` at xHigh for a general code, UI, or docs slice when Claude Code usage > 70%), not all Opus xhigh. The eng bot babysits the PR. |
+| **Needs orch (large)** | Any of: multi-surface, multi-package, clearly parallelizable slices, multi-PR / stacked landings, multi-session, unclear blast radius, or more than one focused session | Start an **Orca Run** with an **Opus 5.6 xhigh** coordinator. Coordinator only plans, dispatches, waits, and routes decisions. Workers implement, integrate, and prove as **worker tasks**, each with **model + effort per slice** from the chooser via `orca orchestration worker-start --agent claude --model … --effort …` (or `--agent grok` at xHigh for a general code, UI, or docs slice when Claude Code usage > 70%), not all Opus xhigh. The eng bot babysits the PR. |
 
 ### Small examples (direct agent — no Orca Run)
 
@@ -24,7 +24,7 @@ Proof follows [agent proof feedback loop](agent-proof-feedback-loop.md). Worktre
 - One UI polish PR in a single app surface → **Opus** (Claude Code) High.
 - Mechanical chore with tests already green → **Haiku** Max.
 
-### Needs-orch examples (Orca + Opus 5.5 xhigh coordinator)
+### Needs-orch examples (Orca + Opus 5.6 xhigh coordinator)
 
 - RN + API + shared package feature with disjoint paths.
 - Parallelizable cuts across two+ packages that should land as one coherent PR (or a short stack).
@@ -53,7 +53,7 @@ Grok Bot ensures the amillez plugin, kicks off the coordinator, babysits the PR,
 ## Default path (needs orch)
 
 1. **Eng bot intakes** the ask: success criteria, proof type, constraints; applies the [size gate](#size-gate).
-2. Eng bot (or a kickoff hop) verifies [prerequisites](#prerequisites-needs-orch-only), then launches an **Opus 5.5 xhigh** coordinator session that owns the Orca Run (`orca agent launch --agent claude --model claude-opus-5-5 --effort xhigh`, per the [launch recipe](agent-dispatch-lifecycle.md#launch-a-coding-session-through-orca); see [Model assignment](#model-assignment)).
+2. Eng bot (or a kickoff hop) verifies [prerequisites](#prerequisites-needs-orch-only), then launches an **Opus 5.6 xhigh** coordinator session that owns the Orca Run (`orca agent launch --agent claude --model claude-opus-5-6 --effort xhigh`, per the [launch recipe](agent-dispatch-lifecycle.md#launch-a-coding-session-through-orca); see [Model assignment](#model-assignment)).
 3. Coordinator runs the [supervised Orca loop](#preferred-supervised-orca-loop) below and picks **worker `--agent` / `--model` / `--effort` per slice** from the chooser.
 4. Eng bot arms babysit on the resulting PR(s) per [dispatch lifecycle](agent-dispatch-lifecycle.md#babysit-until-merged).
 
@@ -78,11 +78,11 @@ orca orchestration worker-start \
   --worktree new-child \   # or: current — never two agents on one checkout
   --name <slug> \
   --agent claude \
-  --model claude-opus-5-5 \
+  --model claude-opus-5-6 \
   --effort high \
   --setup run \
   --json
-# --model is the full lanes-table id (claude-opus-5-5, claude-haiku-5-5).
+# --model is the full lanes-table id (claude-opus-5-6, claude-haiku-5-5).
 # Never an alias (opus) and never an id from ~/.codex/models_cache.json.
 # After start, check the worker banner for the expected model.
 
@@ -103,7 +103,7 @@ Notes from Orca docs:
 
 | Stage | Who | How |
 | --- | --- | --- |
-| **Plan (scout)** | Opus 5.5 xhigh coordinator | Recon blast radius; cut disjoint scopes; `task-create` with precise specs; assign chooser model/effort per task. |
+| **Plan (scout)** | Opus 5.6 xhigh coordinator | Recon blast radius; cut disjoint scopes; `task-create` with precise specs; assign chooser model/effort per task. |
 | **Workers** | Claude Code via Orca, or the Grok CLI | `worker-start --agent claude --model … --effort …`, or `--agent grok` at xHigh, with no `--model` or `--effort`, for a general code, UI, or docs slice when Claude Code usage > 70%; disk modes below. |
 | **Integrate** | Worker task (delegated) | Merge outputs, resolve conflicts, re-run unit/typecheck. Coordinator does **not** integrate — dispatch an integrate worker (often sequential `--worktree current`). |
 | **Structure review** | Worker task (delegated) | Review the integrated diff against the repo's own practice docs so structure settles before proof rounds start. Runs after integrate, before prove. |
@@ -139,25 +139,25 @@ Hardware / device validation is **never** parallel — schedule after integrate 
 | Role | Owns |
 | --- | --- |
 | **Eng bot (Mark / Sam / Emily / Grok Bot)** | Intake, [size gate](#size-gate), prerequisites check, kick off coordinator / direct agent, ensure amillez plugin, arm babysit, human pings, verify final proof bar, merge or close per [fleet norms rules 8 and 9](../policies/fleet-norms.md). Does **not** replace Orca for the multi-agent DAG. |
-| **Coordinator (Opus 5.5 xhigh)** | Inside Orca: `run-create`, decompose, `task-create`, `worker-start` with per-slice agent/model/effort, `check --wait`, route gates/`ask`. Does **not** implement, integrate, or validate — those are worker tasks. |
+| **Coordinator (Opus 5.6 xhigh)** | Inside Orca: `run-create`, decompose, `task-create`, `worker-start` with per-slice agent/model/effort, `check --wait`, route gates/`ask`. Does **not** implement, integrate, or validate — those are worker tasks. |
 | **Worker agents** | Claude Code Dispatches under `amillez-mode` (named in every brief). Slice-appropriate chooser pick; return `worker_done` with evidence. |
 
 ## Model assignment
 
-### Coordinator label: Opus 5.5 xhigh
+### Coordinator label: Opus 5.6 xhigh
 
-- **Policy label.** **Opus 5.5 xhigh** is the standing name for the large-work Orca coordinator. Use this name in prompts, PR titles, and bot messages.
+- **Policy label.** **Opus 5.6 xhigh** is the standing name for the large-work Orca coordinator. Use this name in prompts, PR titles, and bot messages.
 - **Harness:** Claude Code on the Run's Orca host (Opus at **xhigh** effort), driving the Orca CLI.
 - Plans / fans out via Orca; does **not** implement, integrate, or validate — those are worker tasks.
 
 ### Workers
 
-- Assign **`--agent claude`**, **`--model`**, **`--effort`** per slice from the [agent chooser](../policies/agent-use-policy.md#agent-chooser-examples) (Claude Haiku 5.5 Max / Opus 5.5 High / a large-reasoning slice per [Fable escalation](../policies/agent-use-policy.md#fable-escalation)). When Claude Code usage is above 70%, start a general code, UI, or docs worker with `--agent grok` and no `--model` or `--effort`. A large-reasoning slice keeps its lane. Orca rejects both for `grok`, so the worker gets xHigh from `default_reasoning_effort = "xhigh"` under `[models]` in `~/.grok/config.toml`, set on both Orca hosts. `worker-start --agent grok --worktree current` passed on `agent-m1` on 2026-11-02, through `worker_done`, with the banner `Grok 4.7 (xhigh) · always-approve`. On the M4, the worker started and wrote its file, then the M4 Grok account hit its free usage limit, so no `worker_done` arrived and Orca escalated the stop. The M4 path is verified up to the file write.
-- `--model` takes the full id from the lanes table (`claude-opus-5-5`, `claude-haiku-5-5`). Never an alias such as `opus`, and never an id from `~/.codex/models_cache.json`. After each `worker-start`, check the worker banner for the expected model.
-- Opus 5.5 xhigh is never a worker default, except on a large-reasoning slice, which stays on Opus 5.5 xhigh until [Fable escalation](../policies/agent-use-policy.md#fable-escalation) moves it.
+- Assign **`--agent claude`**, **`--model`**, **`--effort`** per slice from the [agent chooser](../policies/agent-use-policy.md#agent-chooser-examples) (Claude Haiku 5.5 Max / Opus 5.6 High / a large-reasoning slice per [Fable escalation](../policies/agent-use-policy.md#fable-escalation)). When Claude Code usage is above 70%, start a general code, UI, or docs worker with `--agent grok` and no `--model` or `--effort`. A large-reasoning slice keeps its lane. Orca rejects both for `grok`, so the worker gets xHigh from `default_reasoning_effort = "xhigh"` under `[models]` in `~/.grok/config.toml`, set on both Orca hosts. `worker-start --agent grok --worktree current` passed on `agent-m1` on 2026-11-02, through `worker_done`, with the banner `Grok 4.7 (xhigh) · always-approve`. On the M4, the worker started and wrote its file, then the M4 Grok account hit its free usage limit, so no `worker_done` arrived and Orca escalated the stop. The M4 path is verified up to the file write.
+- `--model` takes the full id from the lanes table (`claude-opus-5-6`, `claude-haiku-5-5`). Never an alias such as `opus`, and never an id from `~/.codex/models_cache.json`. After each `worker-start`, check the worker banner for the expected model.
+- Opus 5.6 xhigh is never a worker default, except on a large-reasoning slice, which stays on Opus 5.6 xhigh until [Fable escalation](../policies/agent-use-policy.md#fable-escalation) moves it.
 - Orca's `--model` takes the Claude and Codex model ids in our lanes. Orca rejects `--model` for `--agent grok`. `--effort` requires `--model` (`orca orchestration worker-start --help`).
 
-**Rule:** apply the [size gate](#size-gate) first. Small → direct agent, no Orca Run. Large → Opus 5.5 xhigh coordinator inside Orca, then chooser-per-slice workers.
+**Rule:** apply the [size gate](#size-gate) first. Small → direct agent, no Orca Run. Large → Opus 5.6 xhigh coordinator inside Orca, then chooser-per-slice workers.
 
 ## Prompt fan-out skill
 
@@ -181,7 +181,7 @@ Hardware / device validation is **never** parallel — schedule after integrate 
 - Claiming Argent/sim proof from anywhere other than an Orca host.
 - Parallel sim proves or opening a PR before prove.
 - Eng bot juggling N chats as forever-orchestrator instead of an Orca Run when the gate says large.
-- Stamping Opus 5.5 xhigh on every worker, or running the coordinator on any lane other than **Opus 5.5 xhigh**.
+- Stamping Opus 5.6 xhigh on every worker, or running the coordinator on any lane other than **Opus 5.6 xhigh**.
 - `--model` as an alias (`opus`) or an id from `~/.codex/models_cache.json` instead of the lanes-table id.
 - Treating `orchestrate-agents` prompt text as a substitute for Orca Dispatches / `worker_done`.
 
