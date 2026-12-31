@@ -305,6 +305,13 @@ Ben's health check script prints one JSON line with free disk, load per core, fr
 
 On 2026-10-24, `agent-m1` had about 34 GB free and the M4 about 40 GB. One Android build worktree takes about 9 GB, so Android work is the likeliest to hit the disk hard stop.
 
+### Storage on agent-m1
+
+On `agent-m1`, worktrees and all data that can be moved go on the external drive at `/Volumes/AgentData`. The drive holds the T3 worktrees, the Android SDK and AVDs, the `jobs`, `out`, and `tmp` folders of `~/agent-work`, the Gradle caches and wrapper, the React Native cache, and the npm cache. Orca worktrees, the default pnpm store, Xcode DerivedData, and Metro caches are on the internal disk today.
+
+- **When the drive is not mounted.** The Android SDK and AVD paths are symlinks to the drive, so Android tools and Gradle builds that use the SDK stop working without it. Do not start Android work or other work that needs the drive. Mark that leg unproven and tell Ben. Do not recreate the data on the internal disk.
+- **What the disk hard stop covers.** On `agent-m1`, the health check reads free space on the internal disk only. The disk hard stop covers the internal disk today, not `/Volumes/AgentData`.
+
 ### Pick a host
 
 These rules are for bots. Before Agustín launches a session, akit shows him free disk, load, and running simulators as a warning that does not block the launch.
